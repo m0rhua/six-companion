@@ -1,0 +1,22 @@
+/* ==========================================================================
+   Print: checklists on paper (light, no navigation)
+   ========================================================================== */
+@media print {
+  :root { --bg: #fff; --surface: #fff; --surface-2: #fff; --surface-3: #eee; --text: #111; --text-2: #333; --text-3: #555; --line: #ccc; --line-2: #bbb; --line-3: #999; }
+  body { background: #fff; color: #111; }
+  .sidebar, .tabbar, .sheet, .toolbar, .toasts, .palette, .dialog, .skip-link, .btn, .spoiler__btn, .hero__media, .hero__shade, .hero__meta, .detail__bar, .row__aside, .srow__actions { display: none !important; }
+  .app { display: block; }
+  .main { padding: 0; }
+  .hero, .hero[class*="hero--ch"]:not(.hero--photo) { background: #fff; color: #111; box-shadow: none; border: 1px solid #ccc; min-height: 0; padding: 16px; }
+  .hero__title { text-shadow: none; }
+  .hero::before { display: none; }
+  .hero__goal, .hero__next, .hero__next a, .hero__next b, .hero__next-label { color: #333; }
+  .advice { background: #fff; border-color: #ccc; }
+  .advice__text, .advice__text strong, .hero__kicker, .hero__sub { color: #111; }
+  .spoiler__text { filter: none; opacity: 1; }
+  .mx-chapter__body[hidden] { display: flex !important; }
+  .mx-toggle .icon { display: none; }
+  .choice { background: #fff; }
+  .panel, .detail, .mlist { border-color: #ccc; break-inside: avoid; }
+  a { text-decoration: none; }
+}

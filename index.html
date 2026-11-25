@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="SIX Companion, the story companion for GTA VI: missions in story order, missables with deadlines, a save plan and rare finds – works offline, in English and German. Unofficial fan project.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0a0c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SIX Companion">
+  <title>SIX Companion</title>
+
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/app-icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="stylesheet" href="assets/css/01-tokens.css">
+  <link rel="stylesheet" href="assets/css/02-base.css">
+  <link rel="stylesheet" href="assets/css/03-layout.css">
+  <link rel="stylesheet" href="assets/css/04-components.css">
+  <link rel="stylesheet" href="assets/css/05-views.css">
+  <link rel="stylesheet" href="assets/css/06-print.css">
+</head>
+<body>
+  <a class="skip-link" href="#view" data-i18n="shell.skip">Skip to content</a>
+
+  <div class="app" id="app">
+    <aside class="sidebar" aria-label="Main navigation" data-i18n-attr="aria-label:shell.mainNav">
+      <a class="brand" href="#/today">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 512 512" width="32" height="32"><defs><linearGradient id="bm-sun" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb64d"/><stop offset=".5" stop-color="#ff4f8b"/><stop offset="1" stop-color="#7d5cff"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#0b0b0e"/><g fill="#fff"><path transform="translate(86.51 339.00) scale(0.13409 -0.13409)" d="M496 -16Q255 -16 148.5 104.0Q42 224 42 486V658H390V438Q390 377 408.5 342.5Q427 308 473 308Q521 308 539.5 336.0Q558 364 558 428Q558 509 542.0 563.5Q526 618 486.5 667.5Q447 717 377 783L219 933Q42 1100 42 1315Q42 1540 146.5 1658.0Q251 1776 449 1776Q691 1776 792.5 1647.0Q894 1518 894 1255H536V1376Q536 1412 515.5 1432.0Q495 1452 460 1452Q418 1452 398.5 1428.5Q379 1405 379 1368Q379 1331 399.0 1288.0Q419 1245 478 1189L681 994Q742 936 793.0 871.5Q844 807 875.0 721.5Q906 636 906 513Q906 265 814.5 124.5Q723 -16 496 -16Z"/><path transform="translate(220.73 339.00) scale(0.13409 -0.13409)" d="M62 0V1760H402V0Z"/><path transform="translate(290.46 339.00) scale(0.13409 -0.13409)" d="M27 0 216 933 66 1761H410L501 1156L582 1761H927L777 933L965 0H609L498 688L384 0Z"/></g><rect x="92.1" y="369.0" width="327.7" height="40" rx="20" fill="url(#bm-sun)"/></svg>
+        </span>
+        <span class="brand__text"><span class="brand__name">SIX Companion</span><span class="brand__sub" data-i18n="shell.tagline">Story companion for GTA VI</span></span>
+      </a>
+
+      <button type="button" class="search-trigger" data-action="open-palette">
+        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        <span data-i18n="nav.search">Search</span><kbd class="kbd"><span data-mod-key>Ctrl</span> K</kbd>
+      </button>
+
+      <nav class="nav" aria-label="Sections" data-i18n-attr="aria-label:shell.sections">
+        <a class="nav__item" href="#/today" data-view="today"><span class="nav__icon" data-icon="today"></span><span class="nav__label" data-i18n="nav.today">Today</span><span class="dot" data-save-due hidden></span></a>
+        <a class="nav__item" href="#/story" data-view="story"><span class="nav__icon" data-icon="story"></span><span class="nav__label" data-i18n="nav.story">Story</span><span class="nav__count" id="nav-count-story"></span></a>
+        <a class="nav__item" href="#/missables" data-view="missables"><span class="nav__icon" data-icon="missables"></span><span class="nav__label" data-i18n="nav.missables">Missables</span><span class="badge" data-alert hidden></span><span class="nav__count" id="nav-count-missables" title="Open" data-i18n-attr="title:shell.openCount"></span></a>
+        <a class="nav__item" href="#/saves" data-view="saves"><span class="nav__icon" data-icon="saves"></span><span class="nav__label" data-i18n="nav.saves">Saves</span></a>
+        <a class="nav__item" href="#/finds" data-view="finds"><span class="nav__icon" data-icon="finds"></span><span class="nav__label" data-i18n="nav.finds">Finds</span><span class="nav__count" id="nav-count-finds"></span></a>
+        <a class="nav__item" href="#/completion" data-view="completion"><span class="nav__icon" data-icon="completion"></span><span class="nav__label" data-i18n="nav.completion">100%</span></a>
+      </nav>
+
+      <div class="sidebar__foot">
+        <div class="sidebar-progress" id="sidebar-progress" aria-live="polite"></div>
+        <nav class="subnav" aria-label="More" data-i18n-attr="aria-label:shell.moreNav">
+          <a class="subnav__item" href="#/settings" data-view="settings" data-i18n="nav.settings">Settings</a>
+          <a class="subnav__item" href="#/about" data-view="about" data-i18n="nav.about">About</a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="main" id="view" tabindex="-1"></main>
+
+    <nav class="tabbar" aria-label="Sections" data-i18n-attr="aria-label:shell.sections">
+      <a class="tabbar__item" href="#/today" data-view="today"><span data-icon="today"></span><span class="tabbar__label" data-i18n="nav.today">Today</span><span class="dot tabbar__dot" data-save-due hidden></span></a>
+      <a class="tabbar__item" href="#/story" data-view="story"><span data-icon="story"></span><span class="tabbar__label" data-i18n="nav.story">Story</span></a>
+      <a class="tabbar__item" href="#/missables" data-view="missables"><span data-icon="missables"></span><span class="tabbar__label" data-i18n="nav.missables">Missables</span><span class="badge tabbar__badge" data-alert hidden></span></a>
+      <a class="tabbar__item" href="#/saves" data-view="saves"><span data-icon="saves"></span><span class="tabbar__label" data-i18n="nav.saves">Saves</span></a>
+      <button type="button" class="tabbar__item" id="tab-more" data-action="open-more" aria-haspopup="dialog" aria-expanded="false" aria-controls="more-sheet"><span data-icon="more"></span><span class="tabbar__label" data-i18n="nav.more">More</span></button>
+    </nav>
+
+    <div class="sheet" id="more-sheet" hidden>
+      <div class="sheet__box" role="dialog" aria-modal="true" aria-label="More sections" data-i18n-attr="aria-label:shell.moreSections">
+        <span class="sheet__grip" aria-hidden="true"></span>
+        <a class="sheet__item" href="#/finds" data-view="finds"><span data-icon="finds"></span><span data-i18n="nav.finds">Finds</span></a>
+        <a class="sheet__item" href="#/completion" data-view="completion"><span data-icon="completion"></span><span data-i18n="nav.completion">100%</span></a>
+        <button type="button" class="sheet__item" data-action="open-palette"><span data-icon="search"></span><span data-i18n="nav.search">Search</span></button>
+        <a class="sheet__item" href="#/settings" data-view="settings"><span data-icon="settings"></span><span data-i18n="nav.settings">Settings</span></a>
+        <a class="sheet__item sheet__item--quiet" href="#/about" data-view="about"><span data-icon="info"></span><span data-i18n="nav.about">About</span></a>
+        <button type="button" class="btn btn--ghost sheet__close" data-action="close-more" data-i18n="common.close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="palette" id="palette" hidden>
+    <div class="palette__box" role="dialog" aria-modal="true" aria-label="Search" data-i18n-attr="aria-label:palette.label">
+      <div class="palette__field">
+        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        <input class="palette__input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="Search missions, missables, finds or trophies" data-i18n-attr="placeholder:palette.placeholder" autocomplete="off" spellcheck="false">
+        <kbd class="kbd">Esc</kbd>
+      </div>
+      <ul class="palette__list" id="palette-list" role="listbox" aria-label="Results" data-i18n-attr="aria-label:palette.results"></ul>
+    </div>
+  </div>
+  <div class="dialog" id="dialog" hidden></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <noscript><div class="fatal"><h1>JavaScript is turned off</h1><p>SIX Companion needs JavaScript. Please turn it on in your browser.</p></div></noscript>
+
+  <script src="assets/js/data/data.bundle.js"></script>
+  <script src="assets/js/core/namespace.js"></script>
+  <script src="assets/js/core/utils.js"></script>
+  <script src="assets/js/core/i18n.js"></script>
+  <!-- Languages: one dictionary per language; the first one listed is the base (English) -->
+  <script src="assets/js/i18n/en.js"></script>
+  <script src="assets/js/i18n/de.js"></script>
+  <script src="assets/js/core/storage.js"></script>
+  <script src="assets/js/core/data.js"></script>
+  <script src="assets/js/core/store.js"></script>
+  <script src="assets/js/core/router.js"></script>
+  <script src="assets/js/core/media.js"></script>
+  <script src="assets/js/components/icons.js"></script>
+  <script src="assets/js/components/ui.js"></script>
+  <script src="assets/js/components/toast.js"></script>
+  <script src="assets/js/components/slider.js"></script>
+  <script src="assets/js/components/palette.js"></script>
+  <script src="assets/js/components/dialog.js"></script>
+  <script src="assets/js/core/actions.js"></script>
+  <script src="assets/js/views/today.js"></script>
+  <script src="assets/js/views/story.js"></script>
+  <script src="assets/js/views/missables.js"></script>
+  <script src="assets/js/views/saves.js"></script>
+  <script src="assets/js/views/finds.js"></script>
+  <script src="assets/js/views/completion.js"></script>
+  <script src="assets/js/views/settings.js"></script>
+  <script src="assets/js/views/about.js"></script>
+  <script>
+    // Static navigation icons from the same source as the app
+    document.querySelectorAll("[data-icon]").forEach(function (el) { el.innerHTML = window.G6C.icon(el.getAttribute("data-icon"), 20); });
+  </script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

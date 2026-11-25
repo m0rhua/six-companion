@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Design tokens – inspired by the look of GTA VI
+   Deep black, big images, bold all-caps headings and the warm sunset gradient
+   as a sparing accent. Mission type colors follow the in-game map legend
+   (main = pink, optional = black/pink, side task = purple). The big moment
+   belongs to the "Next mission" image hero.
+   ========================================================================== */
+
+@font-face { font-family: "Inter"; src: url("../fonts/inter-regular.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-medium.woff") format("woff"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-semibold.woff") format("woff"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-bold.woff") format("woff"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Anton"; src: url("../fonts/anton-regular.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: neutral black like rockstargames.com/VI */
+  --bg: #0a0a0c;
+  --bg-deep: #060608;
+  --sidebar: #0d0d10;
+  --surface: #141418;
+  --surface-2: #1b1b21;
+  --surface-3: #26262e;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.14);
+  --line-3: rgba(255, 255, 255, 0.24);
+
+  /* Text (contrast on --surface: 17:1, 10:1, 5.6:1) */
+  --text: #f6f6f8;
+  --text-2: #bdbdc7;
+  --text-3: #8f8f9c;
+
+  /* Accents */
+  --pink: #ff4f8b;
+  --pink-hover: #ff6d9e;
+  --pink-ink: #1c0410;
+  --pink-soft: rgba(255, 79, 139, 0.13);
+  --pink-line: rgba(255, 79, 139, 0.45);
+  --violet: #b48cff;
+  --violet-soft: rgba(180, 140, 255, 0.14);
+  --amber: #ffc261;
+  --amber-soft: rgba(255, 194, 97, 0.12);
+  --teal: #3ddbc0;
+  --teal-soft: rgba(61, 219, 192, 0.12);
+  --red: #ff6170;
+  --red-soft: rgba(255, 97, 112, 0.13);
+
+  /* Gradients – sunset over Leonida; only for the brand, progress and the hero without images */
+  --g-vi: linear-gradient(90deg, #ffb64d 0%, #ff6f61 30%, #ff4f8b 58%, #b04fd8 82%, #5b6cff 100%);
+  --g-dusk: linear-gradient(165deg, #120d1c 0%, #2c1230 38%, #7a2747 66%, #d8643f 92%, #f0a04b 100%);
+
+  /* Type */
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
+  /* Fixed scale, ratio 1.125 */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.844rem;
+  --fs-md: 0.949rem;
+  --fs-lg: 1.068rem;
+  --fs-xl: 1.201rem;
+  --fs-2xl: 1.352rem;
+  --fs-3xl: 1.71rem;
+  --fs-title: clamp(1.9rem, 1.4rem + 1.6vw, 2.7rem);
+  --fs-display: clamp(2.4rem, 1.4rem + 4vw, 4.6rem);
+  --lh-tight: 1.2;
+  --lh: 1.5;
+
+  /* Spacing (4px grid) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* Radii – stepped by hierarchy */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --r-full: 999px;
+
+  /* Depth */
+  --shadow-pop: 0 24px 60px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--line-2);
+  --glow-pink: 0 0 0 1px rgba(255, 79, 139, 0.5), 0 8px 24px -8px rgba(255, 79, 139, 0.6);
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--pink);
+
+  /* Motion (Emil Kowalski): short, with a strong ease-out */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 260ms;
+
+  /* Sizes */
+  --sidebar-w: 248px;
+  --tabbar-h: 64px;
+  --content-max: 1180px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
