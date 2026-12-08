@@ -123,6 +123,12 @@
     G6C.slider.mount(viewEl);
 
     window.scrollTo(0, opts && opts.resetScroll ? 0 : scrollY);
+    // Sub-tabs scroll sideways on phones: keep the active one in view
+    var tab = viewEl.querySelector('.subtabs [aria-current="page"]');
+    if (tab) {
+      var bar = tab.parentNode.getBoundingClientRect(), tr = tab.getBoundingClientRect();
+      if (tr.right > bar.right || tr.left < bar.left) tab.parentNode.scrollLeft += tr.left - bar.left - 16;
+    }
     var newDetail = viewEl.querySelector(".split__detail");
     if (newDetail) newDetail.scrollTop = opts && opts.resetDetail ? 0 : detailScroll;
 
@@ -239,7 +245,12 @@
 
     switch (action) {
       case "toggle-mission": G6C.actions.toggleMission(id); break;
-      case "toggle-missable": G6C.store.toggleMissable(id); break;
+      case "toggle-missable":
+        // A missable that is an optional mission is ticked as that mission – one state for both
+        var mx = D.missableById[id];
+        if (mx && mx.doneWithMission) G6C.actions.toggleMission(mx.doneWithMission);
+        else G6C.store.toggleMissable(id);
+        break;
       case "toggle-find": G6C.store.toggleFind(id); break;
       case "toggle-trophy": G6C.store.toggleTrophy(id); break;
       case "toggle-side":

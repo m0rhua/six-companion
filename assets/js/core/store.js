@@ -155,7 +155,7 @@
     out.ui.ultimateOnly = !!ui.ultimateOnly;
     if (["checklist", "trophies", "strangers"].indexOf(ui.completionTab) >= 0) out.ui.completionTab = ui.completionTab;
     if (["all", "open", "story", "side", "activity"].indexOf(ui.trophyFilter) >= 0) out.ui.trophyFilter = ui.trophyFilter;
-    if (d.findsByKind[ui.findsKind]) out.ui.findsKind = ui.findsKind;
+    if (d.findsByKind[ui.findsKind] || d.FIND_REFS[ui.findsKind]) out.ui.findsKind = ui.findsKind;
     out.ui.findsOnlyOpen = !!ui.findsOnlyOpen;
 
     out.createdAt = cleanDate(input.createdAt) || out.createdAt;

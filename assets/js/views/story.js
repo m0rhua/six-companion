@@ -1,7 +1,7 @@
 /**
  * View: Story.
  * Every mission of a chapter in play order. Main missions are numbered
- * (1–91). A click opens the details next to the list (desktop) or as a
+ * (1–92). A click opens the details next to the list (desktop) or as a
  * page of its own (phone).
  */
 (function (G6C) {
@@ -125,6 +125,16 @@
     var decisions = D.decisionsByMission[m.id] || [];
     var decisionHtml = decisions.length ? '<section class="detail__section"><h3>' + esc(t("story.choices", { n: decisions.length })) + '</h3><ul class="list list--compact">' +
       decisions.map(function (d) { return ui.decisionRow(d, st, { sources: false, showMission: false }); }).join("") + "</ul></section>" : "";
+    var codes = D.codesByMission[m.id] || [];
+    var codeHtml = codes.length ? '<section class="detail__section"><h3>' + esc(t("story.codes")) + '</h3><ul class="code-list">' + codes.map(function (c) {
+      var note = D.tx(c, "note");
+      return '<li><span class="code-chip" translate="no">' + esc(c.code) + '</span><span class="code-list__text"><strong>' + esc(D.tx(c, "title")) + "</strong>" + (note ? " " + esc(note) : "") + "</span></li>";
+    }).join("") + '</ul><a class="link code-list__all" href="' + G6C.router.href("finds", "codes") + '">' + esc(t("story.allCodes")) + "</a></section>" : "";
+
+    var calls = D.phoneByMission[m.id] || [];
+    var phoneHtml = calls.length ? '<section class="detail__section"><h3>' + esc(t("story.phone")) + '</h3><ul class="phone-list">' + calls.map(function (p) {
+      return "<li>" + icon(D.PHONE_CHANNEL_ICON[p.channel], 14) + '<span class="phone-list__text"><strong>' + esc(p.from) + " · " + esc(D.tx(p, "title")) + "</strong> " + ui.richText(D.tx(p, "do")) + "</span></li>";
+    }).join("") + '</ul><a class="link code-list__all" href="' + G6C.router.href("finds", "phone") + '">' + esc(t("story.allPhone")) + "</a></section>" : "";
 
     var advice = done ? "" : (function () {
       var a = D.saveAdviceFor(st, m), tg = a.target, role = D.tx(tg.role, "title");
@@ -142,7 +152,7 @@
     var unlockList = D.tx(m, "unlocks");
     var unlocks = unlockList.length ? '<section class="detail__section"><h3>' + esc(t("story.unlocks")) + '</h3><div class="tags">' + unlockList.map(function (u) { return ui.tag(u, "muted", "unlock"); }).join("") + "</div></section>" : "";
     var findHtml = finds.length ? '<section class="detail__section"><h3>' + esc(t("progress.finds")) + '</h3><ul class="list list--compact">' + finds.map(function (f) {
-      return '<li class="row"><span class="row__icon">' + icon({ weapon: "weapon", vehicle: "car", secret: "secret" }[f.kind], 16) + '</span><div class="row__main"><a class="row__title link" href="' + G6C.router.href("finds", f.kind) + '">' + esc(D.tx(f, "title")) + '</a><span class="row__text">' + esc(D.tx(f, "how")) + "</span></div></li>";
+      return '<li class="row"><span class="row__icon">' + icon(D.FIND_KIND_ICON[f.kind], 16) + '</span><div class="row__main"><a class="row__title link" href="' + G6C.router.href("finds", f.kind) + '">' + esc(D.tx(f, "title")) + '</a><span class="row__text">' + esc(D.tx(f, "how")) + "</span></div></li>";
     }).join("") + "</ul></section>" : "";
 
     return '<article class="detail" aria-labelledby="detail-title">' +
@@ -158,7 +168,7 @@
       "</header>" +
       flags.join("") +
       '<dl class="facts">' + facts.map(function (f) { return "<dt>" + esc(f[0]) + "</dt><dd>" + f[1] + "</dd>"; }).join("") + "</dl>" +
-      advice + decisionHtml +
+      advice + decisionHtml + codeHtml + phoneHtml +
       missableBlock(t("story.beforeThis"), deadline, st) +
       missableBlock(t("story.inThis"), inMission, st) +
       missableBlock(t("story.related"), other, st) +

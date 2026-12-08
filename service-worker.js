@@ -8,7 +8,7 @@
  */
 "use strict";
 
-var CACHE = "g6c-0.9.0-beta-a92b9d1d";
+var CACHE = "g6c-0.9.0-beta-7bc56f7e";
 var ASSETS = [
   "./",
   "./index.html",

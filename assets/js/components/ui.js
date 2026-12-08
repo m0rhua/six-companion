@@ -133,6 +133,11 @@
     return '<a class="link" href="' + ui.missionHref(id) + '">' + esc(D.missionTitle(id)) + "</a>";
   };
 
+  /** Guide text from the data: escaped; "{m:mission-id}" becomes a link with the localized mission title. */
+  ui.richText = function (s) {
+    return esc(s).replace(/\{m:([a-z0-9-]+)\}/g, function (all, id) { return D.missionById[id] ? ui.missionLink(id) : all; });
+  };
+
   ui.sourceLinks = function (ids) {
     var list = (ids || []).map(function (id) { return D.sourceById[id]; }).filter(Boolean);
     if (!list.length) return "";
@@ -156,7 +161,7 @@
   /** Missable row with its status (done, open, due, missed, cleared, made moot by a choice). */
   ui.missableRow = function (x, st, opts) {
     opts = opts || {};
-    var done = !!st.missables[x.id];
+    var done = D.isMissableDone(st, x.id);
     var missed = D.isMissed(st, x.id);
     var cleared = D.isCleared(x);
     var settled = !done && D.settledBy(st, x.id), lost = !done && !settled && D.lostBy(st, x.id);
@@ -174,6 +179,13 @@
       if (dl && opts.showDeadline !== false) meta.push('<span class="row__deadline">' + icon("flag", 12) + esc(dl) + "</span>");
     }
     if (x.edition === "ultimate") meta.push(ui.tag("Ultimate Edition", "violet", "crown"));
+    // Same activity as an optional mission: one checkmark for both (here and in the Story list)
+    if (x.doneWithMission) {
+      var linked = [].concat(x.doneWithMission).map(ui.missionLink);
+      meta.push('<span class="row__link">' + icon("story", 12) + (D.followsMissions(x)
+        ? G6C.i18n.html("missable.doneWithMissions", { missions: linked.join(", ") })
+        : G6C.i18n.html("missable.sameAsMission", { mission: linked[0] })) + "</span>");
+    }
     meta.push(ui.confidence(x.confidence));
     if (opts.showChapter) meta.push('<span class="row__chapter">' + esc(t("common.chapterN", { n: x.chapter })) + "</span>");
     if (missed) meta.push(ui.tag(t("missable.missed"), "red", "missed"));
@@ -191,7 +203,9 @@
     var text = '<span class="row__text">' + ui.spoiler(how, "mx:" + x.id) + "</span>";
     var metaHtml = '<span class="row__meta">' + meta.join("") + (opts.sources === false ? "" : ui.sourceLinks(x.sources)) + "</span>";
     return '<li class="' + cls + '">' +
-      (cleared || moot ? '<span class="check check--static" aria-hidden="true">' + icon(lost ? "lock" : "ok", 14) + "</span>" : ui.check(done, "toggle-missable", x.id, done ? t("common.doneLabel", { name: title }) : title)) +
+      (cleared || moot ? '<span class="check check--static" aria-hidden="true">' + icon(lost ? "lock" : "ok", 14) + "</span>"
+        : D.followsMissions(x) ? '<span class="check check--static' + (done ? " is-on" : "") + '" title="' + esc(t("missable.followsStory")) + '">' + (done ? icon("check", 14) : icon("story", 12)) + "</span>"
+        : ui.check(done, "toggle-missable", x.id, done ? t("common.doneLabel", { name: title }) : title)) +
       '<div class="row__main"><span class="row__title">' + esc(title) + "</span>" +
       (opts.compact ? metaHtml + ui.more(text, "mx:" + x.id) : text + metaHtml) + "</div>" +
       (actions ? '<div class="row__aside">' + actions + "</div>" : "") + "</li>";
@@ -205,7 +219,7 @@
 
   /* ---------- Choices ---------- */
 
-  var IMPACT_TONE = { ending: "pink", content: "amber", story: "muted", none: "teal" };
+  var IMPACT_TONE = { ending: "pink", content: "amber", boost: "violet", story: "muted", none: "teal" };
 
   /** Options as selectable cards (for choices without consequences, a plain list). */
   ui.decisionChoices = function (d, st) {
@@ -214,13 +228,15 @@
     var items = d.options.map(function (o) {
       var on = value === o.id;
       var effect = D.tx(o, "effect");
-      var inner = '<span class="choice__label">' + (pickable ? icon("check", 14) : "") + "<span>" + esc(D.tx(o, "label")) + "</span></span>" +
+      var inner = '<span class="choice__label">' + (pickable ? icon("check", 14) : "") + "<span>" + esc(D.tx(o, "label")) + "</span>" +
+        (d.recommended === o.id ? '<span class="choice__rec">' + esc(t("choice.recommendedTag")) + "</span>" : "") + "</span>" +
         (effect ? '<span class="choice__effect">' + esc(effect) + "</span>" : "");
       return pickable ? '<button type="button" class="choice" aria-pressed="' + on + '" data-action="decide" data-id="' + esc(d.id) + '" data-value="' + esc(o.id) + '" data-fkey="decide:' + esc(d.id) + ":" + esc(o.id) + '">' + inner + "</button>"
         : '<div class="choice choice--static">' + inner + "</div>";
     }).join("");
-    var note = D.tx(d, "note");
+    var note = D.tx(d, "note"), rec = D.tx(d, "recommend");
     return '<div class="choices"' + (pickable ? ' role="group" aria-label="' + esc(t("choice.yourPick", { title: D.tx(d, "title") })) + '"' : "") + ">" + items + "</div>" +
+      (rec ? '<p class="choices__rec">' + icon("ok", 13) + "<span><strong>" + esc(t("choice.recommendation")) + "</strong> " + esc(rec) + "</span></p>" : "") +
       (note ? '<p class="choices__note">' + icon("info", 13) + "<span>" + esc(note) + "</span></p>" : "");
   };
 
@@ -229,7 +245,7 @@
     opts = opts || {};
     var status = D.decisionStatus(st, d);
     var chosen = D.decisionOption(d, st.decisions[d.id]);
-    var meta = [ui.tag(D.IMPACT_LABEL[d.impact], IMPACT_TONE[d.impact], d.impact === "ending" ? "flag" : null)];
+    var meta = [ui.tag(D.IMPACT_LABEL[d.impact], IMPACT_TONE[d.impact], d.impact === "ending" ? "flag" : d.impact === "boost" ? "boost" : null)];
     if (opts.showMission !== false) meta.push('<span class="row__deadline">' + icon("story", 12) + "<span>" + G6C.i18n.html("choice.inMission", { mission: ui.missionLink(d.missionId) }) + "</span></span>");
     meta.push('<span class="row__chapter">' + esc(D.tx(d, "when")) + "</span>");
     if (opts.showChapter) meta.push('<span class="row__chapter">' + esc(t("common.chapterN", { n: d.chapter })) + "</span>");

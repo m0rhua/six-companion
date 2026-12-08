@@ -56,8 +56,8 @@ table { border-collapse: collapse; }
 
 .link { color: var(--pink); text-decoration: underline; text-decoration-color: var(--pink-line); text-underline-offset: 3px; }
 /* Quiet link for lists with many links: text color, subtle underline, pink only on hover */
-.link--quiet { color: inherit; text-decoration-color: var(--line-3); }
-@media (hover: hover) and (pointer: fine) { .link:hover { text-decoration-color: var(--pink); } .link--quiet:hover { color: var(--pink); } }
+.link--quiet, .row__link .link { color: inherit; text-decoration-color: var(--line-3); }
+@media (hover: hover) and (pointer: fine) { .link:hover { text-decoration-color: var(--pink); } .link--quiet:hover, .row__link .link:hover { color: var(--pink); } }
 
 .muted { color: var(--text-3); }
 .prose { color: var(--text-2); max-width: 70ch; }

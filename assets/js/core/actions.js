@@ -246,7 +246,7 @@
     markMissed: function (ids) {
       if (!ids.length) return;
       var mem = remember(ids.map(function (id) { return ["missed", id]; }));
-      G6C.store.update(function (s) { ids.forEach(function (id) { if (!s.missables[id]) s.missed[id] = true; }); });
+      G6C.store.update(function (s) { ids.forEach(function (id) { if (!D.isMissableDone(s, id)) s.missed[id] = true; }); });
       G6C.toast(t("toast.markedMissed", { n: ids.length }), "ok", undoAction(mem));
     },
 

@@ -100,6 +100,7 @@
   --sidebar-w: 248px;
   --tabbar-h: 64px;
   --content-max: 1180px;
+  --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);

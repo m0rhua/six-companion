@@ -22,15 +22,18 @@
     missablesByMission: {},
     deadlinesByMission: {},
     relatedByMission: {},
-    mainNumber: {},          // main mission -> running number 1–91
+    mainNumber: {},          // main mission -> running number 1–92
     roleById: {},
     trophyById: {},
     requirementById: {},
     strandById: {},
     sideMissionById: {},
     findById: {},
-    findsByKind: {},
-    findsByMissable: {}
+    findsByKind: Object.create(null), // no prototype: "#/finds/constructor" must not count as a find type
+    findsByMissable: {},
+    codesByMission: {},
+    codesByFind: {},
+    phoneByMission: {}
   };
 
   /** Basic check at startup – guards against broken or missing data. */
@@ -94,6 +97,13 @@
       (data.findsByKind[f.kind] = data.findsByKind[f.kind] || []).push(f);
       if (f.missableId) data.findsByMissable[f.missableId] = f;
     });
+    (raw.finds.codes || []).forEach(function (c) {
+      if (c.missionId) (data.codesByMission[c.missionId] = data.codesByMission[c.missionId] || []).push(c);
+      if (c.findId) (data.codesByFind[c.findId] = data.codesByFind[c.findId] || []).push(c);
+    });
+    (raw.finds.phone || []).forEach(function (p) {
+      if (p.afterMissionId) (data.phoneByMission[p.afterMissionId] = data.phoneByMission[p.afterMissionId] || []).push(p);
+    });
     data.ready = true;
   };
 
@@ -111,10 +121,20 @@
   data.KIND_LABEL = labels("kind.", ["mission", "timed", "deadline", "chapter-end", "temporary", "choice"]);
   data.KIND_ORDER = ["mission", "timed", "deadline", "chapter-end", "temporary"];
   data.FILTER_KINDS = data.KIND_ORDER.concat(["choice"]);
-  data.IMPACT_LABEL = labels("impact.", ["ending", "content", "story", "none"]);
+  data.IMPACT_LABEL = labels("impact.", ["ending", "content", "boost", "story", "none"]);
   data.CONFIDENCE_LABEL = labels("confidence.", ["confirmed", "single", "disputed"]);
   data.PROTAGONIST_LABEL = labels("protagonist.", ["jason", "lucia", "both", "either"]);
-  data.FIND_KIND_LABEL = labels("findKind.", ["weapon", "vehicle", "secret"]);
+  data.FIND_KIND_LABEL = labels("findKind.", ["boost", "watch", "weapon", "vehicle", "secret"]);
+  /** Icon per find type (tabs, rows, search). */
+  data.FIND_KIND_ICON = { boost: "boost", watch: "watch", weapon: "weapon", vehicle: "car", secret: "secret", codes: "key", markets: "store", phone: "smartphone" };
+  data.CODE_TYPE_LABEL = labels("codeType.", ["safe", "door", "garage", "password"]);
+  data.STAT_LABEL = labels("stat.", ["health", "stamina", "focus"]);
+  data.PICK_LABEL = labels("pick.", ["jason", "lucia", "both", "either"]);
+  // Reference lists in Finds without checkmarks
+  data.FIND_REFS = Object.create(null); // no prototype: "#/finds/constructor" must not count as a list
+  data.FIND_REFS.codes = data.FIND_REFS.markets = data.FIND_REFS.phone = true;
+  data.PHONE_CHANNEL_LABEL = labels("phoneChannel.", ["text", "call", "email", "social", "app"]);
+  data.PHONE_CHANNEL_ICON = { text: "message", call: "call", email: "mail", social: "camera", app: "smartphone" };
 
   /**
    * Localized content field: obj.titleEn / obj.titleDe … for the current language,
@@ -197,13 +217,27 @@
   /* ---------- Missions and missables ---------- */
 
   data.isCleared = function (x) { return !!x.clearedDe; };
-  data.isMissed = function (state, id) { return !!state.missed[id] && !state.missables[id]; };
+  /**
+   * Done: ticked itself, or – when the missable is the same activity as optional missions
+   * (doneWithMission: one id, or several that all count) – those missions are done.
+   * One activity, one checkmark.
+   */
+  data.isMissableDone = function (state, id) {
+    if (state.missables[id]) return true;
+    var x = data.missableById[id];
+    if (!x || !x.doneWithMission) return false;
+    var ids = [].concat(x.doneWithMission);
+    return ids.every(function (m) { return !!state.missions[m]; });
+  };
+  /** Missables made of several missions have no checkbox of their own: they follow the Story list. */
+  data.followsMissions = function (x) { return Array.isArray(x.doneWithMission); };
+  data.isMissed = function (state, id) { return !!state.missed[id] && !data.isMissableDone(state, id); };
   /** No longer relevant because of a choice (settled or lost). */
   data.isMoot = function (state, id) { return !!(data.settledBy(state, id) || data.lostBy(state, id)); };
   /** Open = not done, not accepted as missed, not cleared and not made moot by a choice. */
   data.isMissableOpen = function (state, id) {
     var x = data.missableById[id];
-    return !!x && !data.isCleared(x) && !state.missables[id] && !state.missed[id] && !data.isMoot(state, id);
+    return !!x && !data.isCleared(x) && !data.isMissableDone(state, id) && !state.missed[id] && !data.isMoot(state, id);
   };
 
   /**
@@ -214,6 +248,7 @@
   data.dueAt = function (state, missionId) {
     return (data.relatedByMission[missionId] || []).filter(function (x) {
       if (!data.isMissableOpen(state, x.id) || x.kind === "temporary") return false;
+      if (x.doneWithMission === missionId) return false; // completing the mission completes it
       if (x.deadlineMissionId === missionId) return true;
       return x.missionId === missionId && !x.deadlineMissionId;
     });
@@ -239,11 +274,11 @@
     var mainDone = main.filter(function (m) { return state.missions[m.id]; }).length;
     var opt = list.filter(function (m) { return m.type === "optional" && (state.missions[m.id] || !data.lostBy(state, m.id)); });
     var optDone = opt.filter(function (m) { return state.missions[m.id]; }).length;
-    var miss = (data.missablesByChapter[no] || []).filter(function (x) { return !data.isCleared(x) && (state.missables[x.id] || !data.isMoot(state, x.id)); });
-    var missDone = miss.filter(function (x) { return state.missables[x.id]; }).length;
+    var miss = (data.missablesByChapter[no] || []).filter(function (x) { return !data.isCleared(x) && (data.isMissableDone(state, x.id) || !data.isMoot(state, x.id)); });
+    var missDone = miss.filter(function (x) { return data.isMissableDone(state, x.id); }).length;
     var missMissed = miss.filter(function (x) { return data.isMissed(state, x.id); }).length;
     var end = miss.filter(function (x) { return x.kind === "chapter-end"; });
-    var endDone = end.filter(function (x) { return state.missables[x.id]; }).length;
+    var endDone = end.filter(function (x) { return data.isMissableDone(state, x.id); }).length;
     return {
       main: main.length, mainDone: mainDone,
       optional: opt.length, optionalDone: optDone,
@@ -416,7 +451,7 @@
 
   data.isFindDone = function (state, f) {
     if (state.finds[f.id]) return true;
-    return !!(f.missableId && state.missables[f.missableId]);
+    return !!(f.missableId && data.isMissableDone(state, f.missableId));
   };
   data.findStats = function (state, kind) {
     var list = (kind ? (data.findsByKind[kind] || []) : raw.finds.items).filter(function (f) { return state.finds[f.id] || !data.lostBy(state, f.id); });
@@ -428,6 +463,7 @@
   data.isTrophyDone = function (state, t) {
     if (state.trophies[t.id]) return true;
     if (t.missionId && state.missions[t.missionId]) return true;
+    if (t.findId && data.isFindDone(state, data.findById[t.findId])) return true;
     if (t.strandId) {
       var s = data.strandById[t.strandId];
       var last = s.missions[s.missions.length - 1];
@@ -436,7 +472,7 @@
     return false;
   };
 
-  data.isTrophyAuto = function (t) { return !!(t.missionId || t.strandId); };
+  data.isTrophyAuto = function (t) { return !!(t.missionId || t.strandId || t.findId); };
 
   data.isSideDone = function (state, id) {
     var e = data.sideMissionById[id];

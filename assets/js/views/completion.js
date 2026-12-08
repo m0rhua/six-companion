@@ -35,8 +35,17 @@
       : '<label class="req__input"><span class="sr-only">' + esc(t("completion.current", { name: name })) + '</span><input class="input input--num" type="number" min="0" max="100000000" step="1" inputmode="numeric" data-input="completion" data-id="' + esc(r.id) + '" data-fkey="req-' + esc(r.id) + '" value="' + (v || "") + '" placeholder="0"></label>';
     return '<li class="req' + (ok ? " is-done" : "") + '" id="req-row-' + esc(r.id) + '">' +
       '<div class="req__main"><span class="req__name">' + (ok ? icon("ok", 16) : "") + esc(name) + "</span>" +
+        (r.weight ? ui.tag(t("completion.weight", { n: r.weight }), "violet") : "") +
         (r.fromChapter ? ui.tag(t("completion.fromChapter", { n: r.fromChapter }), "muted") : "") +
-        (note ? '<span class="req__note">' + esc(note) + "</span>" : "") + "</div>" +
+        (r.unlockMissionId ? '<span class="req__unlock">' + icon("unlock", 12) + "<span>" + G6C.i18n.html("completion.unlock", { mission: ui.missionLink(r.unlockMissionId) }) + "</span></span>" : "") +
+        (note ? '<span class="req__note">' + ui.richText(note) + "</span>" : "") +
+        (r.mapUrl ? '<a class="req__map link" href="' + esc(r.mapUrl) + '" target="_blank" rel="noopener noreferrer">' + icon("external", 12) + "<span>" + esc(t("finds.showOnMap")) + "</span></a>" : "") +
+        (r.spots ? '<details class="req__spots" data-section="spots-' + esc(r.id) + '"' + (G6C.session.openSections["spots-" + r.id] ? " open" : "") + "><summary>" + esc(t("completion.spots", { n: r.spots.length })) + "</summary><ol>" +
+          r.spots.map(function (s) {
+            var sn = D.tx(s, "note");
+            return '<li><a class="link" href="' + esc(s.mapUrl) + '" target="_blank" rel="noopener noreferrer" translate="no">' + esc(s.name) + "</a>" +
+              (s.area ? '<span class="req__spot-area">' + esc(s.area) + "</span>" : "") + (sn ? '<span class="req__spot-note">' + esc(sn) + "</span>" : "") + "</li>";
+          }).join("") + "</ol></details>" : "") + "</div>" +
       '<div class="req__goal"><b>' + esc(fmt(r, r.target)) + "</b>" + (r.total ? '<span class="muted">' + esc(t("completion.ofTotal", { total: fmt(r, r.total) })) + "</span>" : "") + "</div>" +
       '<div class="req__track">' + input + ui.progress(Math.min(v, r.target), r.target, name, ok ? "teal" : null) + "</div></li>";
   };
@@ -47,7 +56,9 @@
     var groups = C.groups.map(function (g) {
       var reqs = C.requirements.filter(function (r) { return r.group === g.id; });
       var done = reqs.filter(function (r) { return D.requirementValue(st, r) >= r.target; }).length;
-      return "<section>" + ui.sectionHead(D.tx(g, "title"), t("common.nOfTotal", { n: done, total: reqs.length }), "", 3) +
+      var weight = reqs.reduce(function (sum, r) { return sum + (r.weight || 0); }, 0);
+      return "<section>" + ui.sectionHead(D.tx(g, "title"), esc(t("common.nOfTotal", { n: done, total: reqs.length })) +
+        (weight ? " · " + esc(t("completion.groupWeight", { n: weight })) : ""), "", 3) +
         '<div class="panel"><ul class="reqs">' + reqs.map(function (r) { return ui.requirementRow(st, r); }).join("") + "</ul></div></section>";
     }).join("");
     return '<div class="stack">' +
@@ -77,10 +88,11 @@
       var linkTxt = "";
       if (tr.missionId) linkTxt = G6C.i18n.html("trophy.autoMission", { mission: ui.missionLink(tr.missionId) });
       else if (tr.strandId) linkTxt = esc(t("trophy.autoStrand", { giver: D.strandById[tr.strandId].giver }));
-      var note = D.tx(tr, "note");
+      var note = D.tx(tr, "note"), tip = D.tx(tr, "tip");
       var hiddenSpoiler = tr.hidden && ui.spoilersActive() && !G6C.session.revealed["tr:" + tr.id];
       var body = '<span class="row__text">' + esc(D.tx(tr, "desc")) + "</span>" +
-        (note ? '<span class="row__text muted">' + esc(note) + "</span>" : "") +
+        (tip ? '<span class="row__tip">' + icon("help", 13) + "<span>" + ui.richText(tip) + "</span></span>" : "") +
+        (note ? '<span class="row__text muted">' + ui.richText(note) + "</span>" : "") +
         (linkTxt ? '<span class="row__text muted">' + linkTxt + "</span>" : "");
       return '<li class="row row--trophy' + (done ? " is-done" : "") + '">' +
         (auto ? '<span class="check check--static' + (done ? " is-on" : "") + '" title="' + esc(t("trophy.autoTitle")) + '">' + (done ? icon("check", 14) : icon("rotate", 12)) + "</span>"
@@ -88,11 +100,17 @@
         '<span class="grade grade--' + tr.grade + '" title="' + esc(GRADE_LABEL[tr.grade]) + '">' + esc(GRADE_LABEL[tr.grade].charAt(0)) + "</span>" +
         '<div class="row__main"><span class="row__title">' + (hiddenSpoiler ? esc(t("trophy.hiddenTitle")) : esc(tr.name)) + "</span>" +
           (hiddenSpoiler ? ui.spoiler(body, "tr:" + tr.id) : body) +
-          '<span class="row__meta">' + ui.tag(CAT_LABEL[tr.category], "muted") + (tr.hidden ? ui.tag(t("trophy.hidden"), "violet", "eye-off") : "") +
+          '<span class="row__meta">' + ui.tag(CAT_LABEL[tr.category], "muted") +
+          (tr.gamerscore ? '<span class="tag tag--muted" title="' + esc(t("trophy.gamerscoreTitle")) + '">' + esc(t("trophy.gamerscore", { n: tr.gamerscore })) + "</span>" : "") +
+          (tr.fromChapter ? ui.tag(t("completion.fromChapter", { n: tr.fromChapter }), "muted") : "") +
+          (tr.hidden ? ui.tag(t("trophy.hidden"), "violet", "eye-off") : "") +
           (tr.missableId ? ui.tag(t("trophy.maybeMissable"), "amber", "alert") : "") + (tr.unconfirmed ? ui.tag(t("trophy.unconfirmed"), "amber", "help") : "") + "</span></div></li>";
     }).join("");
 
-    return '<div class="stack"><div class="toolbar">' +
+    var roadmap = '<section class="panel roadmap" aria-labelledby="trophy-roadmap-h"><h2 class="mx-sub" id="trophy-roadmap-h">' + icon("route", 16) + "<span>" + esc(t("trophy.roadmapTitle")) + "</span></h2>" +
+      '<p class="roadmap__summary">' + esc(D.tx(T, "summary")) + '</p><ol class="deflist deflist--numbered">' +
+      D.tx(T, "roadmap").map(function (step) { return "<li>" + esc(step) + "</li>"; }).join("") + "</ol></section>";
+    return '<div class="stack">' + (f === "all" ? roadmap : "") + '<div class="toolbar">' +
       ui.segmented("trophy", [{ value: "all", label: t("common.all") }, { value: "open", label: t("trophy.filter.open") }, { value: "story", label: t("trophy.filter.story") }, { value: "side", label: t("trophy.filter.side") }, { value: "activity", label: t("trophy.filter.activity") }], f, "trophy-filter", t("trophy.filterLabel")) +
       ui.revealAllToggle() + '<span class="toolbar__meta">' + esc(t("trophy.meta", { n: stats.done, total: stats.total })) + "</span></div>" +
       '<div class="panel">' + (rows ? '<ul class="list">' + rows + "</ul>" : ui.empty("ok", t("trophy.emptyTitle"), t("trophy.emptyText"))) + "</div>" +

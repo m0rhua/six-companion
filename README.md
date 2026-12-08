@@ -1,7 +1,8 @@
 # SIX Companion
 
 An unofficial story companion for *Grand Theft Auto VI*: every mission in story order, missables with
-deadlines, choices, a plan for your save slots and rare finds. In English and German.
+deadlines, choices with recommendations, a plan for your save slots, rare finds, codes and phone messages, a trophy
+guide and the 100% checklist. In English and German.
 
 **▶ Open the app:** https://m0rhua.github.io/six-companion/
 
@@ -33,6 +34,6 @@ English by default. Switch to German under *Settings* → *Language*.
 Unofficial, non-commercial fan project. Not affiliated with, endorsed or sponsored by Rockstar Games or
 Take-Two Interactive. Grand Theft Auto, GTA and Rockstar Games are trademarks of Take-Two Interactive
 Software, Inc. The app contains no game files or artwork. Guide texts are written in our own words based on
-public guides (sources in the app under *About*, as of November 25, 2026) and may change with game updates.
+public guides (sources in the app under *About*, as of December 8, 2026) and may change with game updates.
 
 Code: MIT License (`LICENSE`) · Fonts: SIL Open Font License 1.1 · Icons: Lucide (ISC)

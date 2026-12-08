@@ -178,8 +178,15 @@ h3.section-head__title { font-size: var(--fs-md); }
 .row__text { color: var(--text-2); font-size: var(--fs-sm); }
 .row__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--sp-2); margin-top: 2px; font-size: var(--fs-xs); color: var(--text-3); }
 .row__deadline { display: inline-flex; align-items: center; gap: 5px; }
+.row__link { display: inline-flex; align-items: center; gap: 5px; }
 .row__where { display: inline-flex; align-items: center; gap: 5px; color: var(--text-2); font-size: var(--fs-sm); }
+.row__map { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; font-size: var(--fs-sm); }
 .row__reward { display: inline-flex; align-items: center; gap: 5px; color: var(--amber); font-size: var(--fs-sm); }
+.row__pick { display: flex; align-items: flex-start; gap: 5px; color: var(--text-2); font-size: var(--fs-sm); }
+.row__tip { display: flex; align-items: flex-start; gap: 5px; color: var(--text-2); font-size: var(--fs-sm); }
+.row__tip .icon { flex: none; margin-top: 3px; color: var(--teal); }
+.row__pick .icon { flex: none; margin-top: 3px; color: var(--teal); }
+.row__pick strong { color: var(--teal); font-weight: 600; }
 .row__update { display: flex; align-items: flex-start; gap: 5px; margin-top: 4px; color: var(--violet); font-size: var(--fs-xs); }
 .row__update .icon { margin-top: 2px; }
 .row__update--ok { color: var(--teal); }
@@ -210,6 +217,11 @@ h3.section-head__title { font-size: var(--fs-md); }
 @media (hover: hover) and (pointer: fine) { button.choice:hover:not([aria-pressed="true"]) { border-color: var(--line-3); } }
 .choices__note { display: flex; align-items: flex-start; gap: 6px; margin-top: var(--sp-2); color: var(--text-3); font-size: var(--fs-xs); max-width: 90ch; }
 .choices__note .icon { flex: none; margin-top: 1px; }
+/* Recommendation for a choice: readable, but calmer than the options themselves */
+.choices__rec { display: flex; align-items: flex-start; gap: 6px; margin-top: var(--sp-2); color: var(--text-2); font-size: var(--fs-sm); max-width: 90ch; }
+.choices__rec .icon { flex: none; margin-top: 2px; color: var(--teal); }
+.choices__rec strong { color: var(--text); font-weight: 600; }
+.choice__rec { margin-left: 2px; padding: 1px 7px; border-radius: var(--r-full); background: var(--teal-soft); color: var(--teal); font-size: var(--fs-xs); font-weight: 600; }
 .row--decision .spoiler--block { margin-top: 4px; }
 
 /* Choice when checking off a mission (dialog) */

@@ -54,7 +54,7 @@
         } else if (it.kind === "find") {
           var f = D.findById[it.id];
           if (f.spoiler && G6C.ui.spoilersActive()) return;
-          out.push({ type: "find", icon: { weapon: "weapon", vehicle: "car", secret: "secret" }[f.kind], label: D.tx(f, "title"), sub: D.FIND_KIND_LABEL[f.kind] + " – " + D.tx(f, "where"), go: ["finds", f.kind] });
+          out.push({ type: "find", icon: D.FIND_KIND_ICON[f.kind], label: D.tx(f, "title"), sub: D.FIND_KIND_LABEL[f.kind] + " – " + D.tx(f, "where"), go: ["finds", f.kind] });
         } else if (it.kind === "trophy") {
           var tr = D.trophyById[it.id];
           if (tr.hidden && G6C.ui.spoilersActive()) return;
